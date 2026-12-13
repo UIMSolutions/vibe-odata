@@ -1,0 +1,7 @@
+name "vibe-odata"
+license "Apache-2.0"
+description "OData V4 client and provider for vibe.d"
+targetType "library"
+dependency "vibe-d" version=">=0.10.7"
+targetName "vibe_odata"
+author "Ozan Nurettin Süel"
