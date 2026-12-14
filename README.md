@@ -38,3 +38,7 @@ The demo now uses `@ODataEntity`, `@ODataProperty`, `@ODataKey` and `describeEnt
 ## Query filters (experimental, standalone)
 
 `parseFilter(text, entity)` returns a typed AST; `matchesFilter(ast, row)` evaluates it on a JSON object. Supports property-to-literal comparisons for strings, booleans and signed integer representations (including Edm.Byte), parentheses and `not`, `and`, `or`, escaped apostrophes and equality with null. Limits: 4096 input bytes, 256 tokens, 16 nested unary/parenthesis levels. String ordering is D string ordering, not locale-aware. Missing or invalid accessed row properties are errors. No HTTP integration, functions, navigation, floating-point filters, SQL translation or bare boolean properties yet. Use with trusted EDM and provider data.
+
+## Query plans (standalone)
+
+`buildQueryPlan(query, entity)` validates filter, select, orderby and paging; `executeQuery(plan, rows)` filters, sorts, counts before paging and projects after paging. Default top 100, maximum 1000 (configurable up to 10000). Entity keys are appended as sort tie breakers; unique keys are a provider responsibility. Null sorts first ascending, last descending. QueryProvider is an extension interface. No HTTP wiring, nextLink generation, SQL execution or full row validation yet. Input rows must be trusted provider data.
