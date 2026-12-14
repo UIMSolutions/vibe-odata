@@ -30,3 +30,7 @@ Normative reference: https://docs.oasis-open.org/odata/odata/v4.0/odata-v4.0-par
 ## EDM and generated metadata (experimental)
 
 The demo now uses `@ODataEntity`, `@ODataProperty`, `@ODataKey` and `describeEntity!T()` on D structs. `generateCsdl(model)` produces OData 4.0 XML; `encodeEntity(value)` serializes explicitly annotated fields only. Supported types are a subset of primitive scalar types. Model validation checks identifiers, duplicate names, key requirements and string length facets. Runtime payload length validation, navigation, nullable D field mappings and CRUD are not yet implemented. Existing raw XML constructor remains supported. The preceding baseline description of supplied CSDL includes generated CSDL passed through that constructor.
+
+## CSDL parsing (restricted profile)
+
+`parseCsdl(xml)` reads the generator's OData 4.0 XML profile into `EdmModel`. One schema and container, one set per entity type, primitive properties, composite keys, Nullable and positive MaxLength are supported. Unknown elements/attributes, alternate namespace prefixes, annotations, navigation, external references, DTDs and entity references are rejected. Input is limited to 2 MiB, 16 nesting levels and 20,000 elements. Not a general XML parser or SAP metadata compatibility guarantee. Round-trip and negative unit tests are included.
