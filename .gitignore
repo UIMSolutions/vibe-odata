@@ -1,1 +1,9 @@
 .yamlink/
+.dub/
+*.a
+*.o
+*.so
+*.exe
+/vibe-odata-test-library
+/examples/demo/odata-demo
+/native/build/
