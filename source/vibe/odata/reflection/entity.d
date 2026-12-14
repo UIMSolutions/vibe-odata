@@ -26,8 +26,7 @@ EdmEntity describeEntity(T)() {
     EdmEntity result;
     result.name = __traits(identifier, T);
     result.setName = entity.setName;
-    static foreach (i; 0 .. T.tupleof.length) {{
-        alias field = T.tupleof[i];
+    static foreach (i, field; T.tupleof) {{
         static if (hasUDA!(field, ODataProperty)) {
             enum annotation = getUDAs!(field, ODataProperty)[0];
             EdmProperty p;
@@ -48,8 +47,7 @@ JSONValue encodeEntity(T)(T value) {
     model.validate();
     JSONValue[string] obj;
     size_t index;
-    static foreach (i; 0 .. T.tupleof.length) {{
-        alias field = T.tupleof[i];
+    static foreach (i, field; T.tupleof) {{
         static if (hasUDA!(field, ODataProperty)) {
             auto p = description.properties[index++];
             auto v = value.tupleof[i];
