@@ -1,0 +1,20 @@
+name: Dlang CI
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dlang-community/setup-dlang@v2
+        with:
+          compiler: ldc-latest
+      - run: dub build --compiler=ldc2
+      - run: dub test --compiler=ldc2
+      - run: dub build --compiler=ldc2
+        working-directory: examples/demo
