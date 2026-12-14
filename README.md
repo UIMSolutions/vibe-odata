@@ -34,3 +34,7 @@ The demo now uses `@ODataEntity`, `@ODataProperty`, `@ODataKey` and `describeEnt
 ## CSDL parsing (restricted profile)
 
 `parseCsdl(xml)` reads the generator's OData 4.0 XML profile into `EdmModel`. One schema and container, one set per entity type, primitive properties, composite keys, Nullable and positive MaxLength are supported. Unknown elements/attributes, alternate namespace prefixes, annotations, navigation, external references, DTDs and entity references are rejected. Input is limited to 2 MiB, 16 nesting levels and 20,000 elements. Not a general XML parser or SAP metadata compatibility guarantee. Round-trip and negative unit tests are included.
+
+## Query filters (experimental, standalone)
+
+`parseFilter(text, entity)` returns a typed AST; `matchesFilter(ast, row)` evaluates it on a JSON object. Supports property-to-literal comparisons for strings, booleans and signed integer representations (including Edm.Byte), parentheses and `not`, `and`, `or`, escaped apostrophes and equality with null. Limits: 4096 input bytes, 256 tokens, 16 nested unary/parenthesis levels. String ordering is D string ordering, not locale-aware. Missing or invalid accessed row properties are errors. No HTTP integration, functions, navigation, floating-point filters, SQL translation or bare boolean properties yet. Use with trusted EDM and provider data.
