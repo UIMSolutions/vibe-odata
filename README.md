@@ -62,3 +62,7 @@ After building the demo, run `python3 tests/http_smoke.py examples/demo/odata-de
 ## Typed client (experimental)
 
 Import `vibe.odata` and use `client.entitySet!Product().filter("ID gt 0").orderBy("Name").top(10).count().execute()`. Returns TypedPage with typed values, optional payload ETags, count and nextLink. Annotated scalar properties must all be present and non-null; extra properties are ignored. Integer overflow and incorrect JSON types are rejected. Typed get/create require a representation response; patch/remove require explicit If-Match. Query expressions remain strings; no partial projection, nullable mapping, automatic nextLink following, HTTP-header ETag extraction or SAP compatibility guarantee. Existing raw client remains available.
+
+## Dlang code generation (experimental)
+
+`generateDlang(model, moduleName)` emits deterministic annotated structs for the supported non-nullable scalar EDM profile. Names are prefixed with Entity_ and field_ to avoid D reserved words; original wire property and set names are preserved by UDAs. Generated struct names differ from remote entity type names. Unsupported nullable fields fail explicitly. Run the example CLI with a local CSDL file: `cd examples/codegen && dub run --compiler=ldc2 -- metadata.xml output.d`. The output module is generated.odata. CI generates, compiles and exercises a fixture with reserved D names. Full SAP CSDL support remains out of scope.
