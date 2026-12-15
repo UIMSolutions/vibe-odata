@@ -10,3 +10,4 @@ public import vibe.odata.csdl.parser;
 public import vibe.odata.query.filter;
 public import vibe.odata.query.plan;
 public import vibe.odata.entity.store;
+public import vibe.odata.entity.key;
