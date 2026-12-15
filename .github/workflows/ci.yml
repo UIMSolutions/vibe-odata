@@ -18,3 +18,6 @@ jobs:
       - run: dub test --compiler=ldc2
       - run: dub build --compiler=ldc2
         working-directory: examples/demo
+      - name: HTTP end-to-end smoke tests
+        run: python3 tests/http_smoke.py examples/demo/odata-demo
+        timeout-minutes: 2
