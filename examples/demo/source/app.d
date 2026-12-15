@@ -17,7 +17,10 @@ void main() {
     model.namespaceName = "Demo";
     model.entities ~= describeEntity!Product();
     auto service = new ODataService("http://localhost:8080/odata/", model);
-    service.add("Products", new Products);
+    auto store = new MemoryEntityStore(describeEntity!Product());
+    store.create(encodeEntity(Product(1, "Notebook")));
+    store.create(encodeEntity(Product(2, "Monitor")));
+    service.addStore("Products", store);
     service.mount(router, "/odata");
     auto settings = new HTTPServerSettings;
     settings.port = 8080;

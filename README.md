@@ -50,3 +50,7 @@ Use `new ODataService(publicRoot, model)` to enable EDM-validated collection que
 ## Entity stores (standalone, experimental)
 
 `MemoryEntityStore` implements `EntityStore` and the existing read-only `EntityProvider`. Keys are JSON objects, including composite keys; payloads are validated against the scalar EDM profile. Create, get, replace, patch and remove operate on detached JSON values. Updates/deletes require an exact ETag or explicit wildcard `*`; missing preconditions and stale tags are rejected. The store is single-thread-only, nonpersistent and not transactional across calls. No HTTP write routes, authorization or tenant isolation yet. PUT requires all nonnullable properties; PATCH rejects key fields.
+
+## Experimental HTTP CRUD
+
+Register a store with `service.addStore("Products", store)` on an EDM-based service. Collection POST and keyed GET/PUT/PATCH/DELETE are routed to the store. Key syntax supports positional scalar and named composite keys. Writes require JSON and explicit Content-Length up to 1 MiB; chunked bodies, Prefer, conditional GET, upsert and authorization are not supported. PUT/PATCH/DELETE require If-Match. POST returns Location and ETag, keyed reads and updates return ETag. Demo data is volatile and single-thread-only; do not expose it to untrusted networks. Key parser tests are included; live HTTP integration remains to be verified.

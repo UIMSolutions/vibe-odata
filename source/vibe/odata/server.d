@@ -3,6 +3,10 @@ import vibe.odata.core;
 import vibe.odata.edm.model;
 import vibe.odata.csdl.generator;
 import vibe.odata.query.plan;
+import vibe.odata.entity.store : EntityStore, StoredEntity;
+import vibe.odata.entity.key;
+import vibe.stream.operations : readAllUTF8;
+import vibe.http.common : HTTPMethod;
 import vibe.http.router;
 import vibe.http.server;
 import std.json;
@@ -17,6 +21,7 @@ class ODataService {
     private string root, metadataXml;
     private EntityProvider[string] providers;
     private EdmEntity[string] schemas;
+    private EntityStore[string] stores;
     this(string publicRoot, EdmModel model) {
         this(publicRoot, generateCsdl(model));
         foreach (entity; model.entities) {
@@ -30,6 +35,11 @@ class ODataService {
         root = publicRoot; this.metadataXml = metadataXml;
     }
     void add(string name, EntityProvider provider) { requireIdentifier(name); enforce(provider !is null); providers[name] = provider; }
+    void addStore(string name, EntityStore store) {
+        enforce(name in schemas, "Store requires an EDM entity set");
+        add(name, store);
+        stores[name] = store;
+    }
     void mount(URLRouter router, string prefix) {
         router.get(prefix ~ "/", (scope HTTPServerRequest req, scope HTTPServerResponse res) {
             JSONValue[] entries;
@@ -44,6 +54,72 @@ class ODataService {
         foreach (name, provider; providers) {
             if (auto entity = name in schemas) mountQuerySet(router, prefix, name, provider, *entity);
             else mountSet(router, prefix, name, provider);
+            if (auto store = name in stores) mountCrud(router, prefix, name, *store, schemas[name]);
+        }
+    }
+    private void mountCrud(URLRouter router, string prefix, string name, EntityStore store, EdmEntity entity) {
+        auto collection = prefix ~ "/" ~ name;
+        // vibe.d partial-segment placeholder; suffix is URL-decoded by router.
+        auto item = collection ~ ":odataKey";
+        router.post(collection, (scope HTTPServerRequest req, scope HTTPServerResponse res) {
+            crud(req,res,name,entity,store,true);
+        });
+        foreach (method; [HTTPMethod.GET, HTTPMethod.PUT, HTTPMethod.PATCH, HTTPMethod.DELETE]) {
+            router.match(method,item,(scope HTTPServerRequest req, scope HTTPServerResponse res) {
+                crud(req,res,name,entity,store,false);
+            });
+        }
+    }
+    private void crud(scope HTTPServerRequest req, scope HTTPServerResponse res, string name,
+                      EdmEntity entity, EntityStore store, bool collection) {
+        JSONValue key;
+        JSONValue payload;
+        string tag;
+        try {
+            if (!collection) key = parseEntityKey(req.params["odataKey"],entity);
+            if (req.method == HTTPMethod.POST || req.method == HTTPMethod.PUT || req.method == HTTPMethod.PATCH) {
+                import std.string : startsWith;
+                auto contentType = req.headers.get("Content-Type","");
+                if (!(contentType == "application/json" || contentType.startsWith("application/json;"))) {
+                    error(res,415,"UnsupportedMediaType","Expected application/json"); return;
+                }
+                // Require a bounded explicit length for this experimental write endpoint.
+                auto length = req.headers.get("Content-Length","").to!size_t;
+                if (length > 1024*1024) { error(res,413,"PayloadTooLarge","Maximum body size is 1 MiB"); return; }
+                auto body = req.bodyReader.readAllUTF8();
+                enforce(body.length == length && body.length <= 1024*1024, "Invalid body length");
+                payload = parseJSON(body);
+            }
+            tag = req.headers.get("If-Match","");
+        } catch (Exception e) {
+            error(res,400,"InvalidRequest","Invalid key or payload"); return;
+        }
+        try {
+            StoredEntity row;
+            final switch (crudOperation(req.method)) {
+                case CrudOperation.read: row = store.get(key); break;
+                case CrudOperation.create:
+                    row = store.create(payload);
+                    res.statusCode = 201;
+                    res.headers["Location"] = root ~ name ~ formatEntityKey(entity,row.payload);
+                    break;
+                case CrudOperation.replace: row = store.replace(key,payload,tag); break;
+                case CrudOperation.patch: row = store.patch(key,payload,tag); break;
+                case CrudOperation.remove:
+                    store.remove(key,tag);
+                    res.statusCode = 204;
+                    res.headers["OData-Version"] = "4.0";
+                    return;
+            }
+            auto doc = row.payload;
+            doc.object["@odata.context"] = JSONValue(root ~ "$metadata#" ~ name ~ "/$entity");
+            doc.object["@odata.etag"] = JSONValue(row.etag);
+            res.headers["ETag"] = row.etag;
+            reply(res,doc);
+        } catch (ODataError e) {
+            error(res,e.status,"EntityError","Entity operation rejected");
+        } catch (Exception e) {
+            error(res,500,"ProviderError","Unable to execute entity operation");
         }
     }
     private void mountQuerySet(URLRouter router, string prefix, string name, EntityProvider provider, EdmEntity entity) {
@@ -151,4 +227,16 @@ unittest {
     q.top = 1;
     doc = queryDocument("http://localhost/odata/", "Products", q, buildQueryPlan(q, entity), result);
     assert(!("@odata.nextLink" in doc.object));
+}
+
+private enum CrudOperation { read, create, replace, patch, remove }
+private CrudOperation crudOperation(HTTPMethod method) {
+    switch (method) {
+        case HTTPMethod.GET: return CrudOperation.read;
+        case HTTPMethod.POST: return CrudOperation.create;
+        case HTTPMethod.PUT: return CrudOperation.replace;
+        case HTTPMethod.PATCH: return CrudOperation.patch;
+        case HTTPMethod.DELETE: return CrudOperation.remove;
+        default: throw new Exception("Unsupported method");
+    }
 }
