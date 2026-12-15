@@ -46,3 +46,7 @@ The demo now uses `@ODataEntity`, `@ODataProperty`, `@ODataKey` and `describeEnt
 ## HTTP query integration
 
 Use `new ODataService(publicRoot, model)` to enable EDM-validated collection queries for registered entity sets. The raw XML constructor retains legacy behavior. Supports filter, select, orderby, top (maximum 1000), skip, count and default-page nextLink with preserved query options. Invalid query expressions return 400, listed unsupported options 501, provider errors 500 without exception details. The current HTTP adapter uses in-memory execution over a single provider snapshot; database pushdown and complete query-option validation remain future work.
+
+## Entity stores (standalone, experimental)
+
+`MemoryEntityStore` implements `EntityStore` and the existing read-only `EntityProvider`. Keys are JSON objects, including composite keys; payloads are validated against the scalar EDM profile. Create, get, replace, patch and remove operate on detached JSON values. Updates/deletes require an exact ETag or explicit wildcard `*`; missing preconditions and stale tags are rejected. The store is single-thread-only, nonpersistent and not transactional across calls. No HTTP write routes, authorization or tenant isolation yet. PUT requires all nonnullable properties; PATCH rejects key fields.
