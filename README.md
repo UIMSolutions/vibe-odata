@@ -1,6 +1,6 @@
 # vibe-odata 0.1.0 – experimental scaffold
 
-DUB library for OData 4.0 client and read-only server, targeting vibe-d 0.10.7 through 0.10.x. Not a conformant or production-ready implementation. No compiler or dependency download was available when generated; build and tests are unverified.
+DUB library for OData 4.0 client and experimental CRUD server, targeting vibe-d 0.10.7 through 0.10.x. Not a conformant or production-ready implementation. GitHub Actions runs build, unit and HTTP smoke tests.
 
 ## Run
 
@@ -58,3 +58,7 @@ Register a store with `service.addStore("Products", store)` on an EDM-based serv
 ## HTTP smoke tests
 
 After building the demo, run `python3 tests/http_smoke.py examples/demo/odata-demo` from the repository root with port 8080 free. The script starts and terminates the real demo, checks metadata, collection queries, CRUD, ETags, error responses and a composite-key entity set. GitHub Actions executes the same suite. This is a restricted-profile smoke test, not OData conformance certification.
+
+## Typed client (experimental)
+
+Import `vibe.odata` and use `client.entitySet!Product().filter("ID gt 0").orderBy("Name").top(10).count().execute()`. Returns TypedPage with typed values, optional payload ETags, count and nextLink. Annotated scalar properties must all be present and non-null; extra properties are ignored. Integer overflow and incorrect JSON types are rejected. Typed get/create require a representation response; patch/remove require explicit If-Match. Query expressions remain strings; no partial projection, nullable mapping, automatic nextLink following, HTTP-header ETag extraction or SAP compatibility guarantee. Existing raw client remains available.
