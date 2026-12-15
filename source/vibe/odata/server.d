@@ -109,6 +109,7 @@ class ODataService {
                     store.remove(key,tag);
                     res.statusCode = 204;
                     res.headers["OData-Version"] = "4.0";
+                    res.writeVoidBody();
                     return;
             }
             auto doc = row.payload;
