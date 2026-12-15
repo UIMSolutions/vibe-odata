@@ -16,7 +16,7 @@ void main() {
     EdmModel model;
     model.namespaceName = "Demo";
     model.entities ~= describeEntity!Product();
-    auto service = new ODataService("http://localhost:8080/odata/", generateCsdl(model));
+    auto service = new ODataService("http://localhost:8080/odata/", model);
     service.add("Products", new Products);
     service.mount(router, "/odata");
     auto settings = new HTTPServerSettings;

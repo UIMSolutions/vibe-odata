@@ -42,3 +42,7 @@ The demo now uses `@ODataEntity`, `@ODataProperty`, `@ODataKey` and `describeEnt
 ## Query plans (standalone)
 
 `buildQueryPlan(query, entity)` validates filter, select, orderby and paging; `executeQuery(plan, rows)` filters, sorts, counts before paging and projects after paging. Default top 100, maximum 1000 (configurable up to 10000). Entity keys are appended as sort tie breakers; unique keys are a provider responsibility. Null sorts first ascending, last descending. QueryProvider is an extension interface. No HTTP wiring, nextLink generation, SQL execution or full row validation yet. Input rows must be trusted provider data.
+
+## HTTP query integration
+
+Use `new ODataService(publicRoot, model)` to enable EDM-validated collection queries for registered entity sets. The raw XML constructor retains legacy behavior. Supports filter, select, orderby, top (maximum 1000), skip, count and default-page nextLink with preserved query options. Invalid query expressions return 400, listed unsupported options 501, provider errors 500 without exception details. The current HTTP adapter uses in-memory execution over a single provider snapshot; database pushdown and complete query-option validation remain future work.
