@@ -70,3 +70,7 @@ Import `vibe.odata` and use `client.entitySet!Product().filter("ID gt 0").orderB
 ## Operation registry (experimental, standalone)
 
 Register unbound named action/function definitions and D delegates with `OperationRegistry.add`, then dispatch using `invoke(name, kind, args)`. Scalar parameters and results are checked against EDM types; all declared arguments must be supplied, including explicit null for nullable parameters. No overloads, parameter facets, HTTP exposure or CSDL operation metadata yet. Register during startup; use on a single thread. Functions must be side-effect-free by application contract, not enforced by the delegate type. Handler side effects are not rolled back if result validation fails. Authentication, authorization and transactions must be supplied before exposing operations to untrusted clients.
+
+## Operation metadata (standalone)
+
+`generateCsdl(model, registry.definitions())` emits unbound Action and Function definitions and matching container imports. Registry definitions are sorted by name and detached from registry storage. Import names must not conflict with entity sets or other operations. Existing `generateCsdl(model)` is unchanged. This overload is not yet wired to HTTP operation routes; the restricted CSDL parser rejects operation metadata. Do not advertise operations on a live service until matching routes and authorization are supplied.
