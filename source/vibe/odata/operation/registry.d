@@ -71,6 +71,14 @@ final class OperationRegistry {
         def.parameters = def.parameters.dup;
         entries[def.name] = Entry(def, handler);
     }
+    OperationDefinition[] definitions() {
+        import std.algorithm : sort;
+        auto names = entries.keys;
+        names.sort();
+        OperationDefinition[] result;
+        foreach (name; names) result ~= describe(name);
+        return result;
+    }
     OperationDefinition describe(string name) {
         auto entry = name in entries;
         if (entry is null) throw new ODataError(404,"Unknown operation");
@@ -114,6 +122,10 @@ unittest {
         (JSONValue args) { ++calls; return JSONValue(null); });
     assert(registry.invoke("Release",OperationKind.action,parseJSON("{}")).type == JSONType.null_);
     assert(calls == 2);
+    auto definitions = registry.definitions();
+    assert(definitions.length == 2 && definitions[0].name == "Available" && definitions[1].name == "Release");
+    definitions[0].parameters[0].name = "Changed";
+    assert(registry.describe("Available").parameters[0].name == "ID");
     registry.add(OperationDefinition("Bad",OperationKind.function_,[],"Edm.Int32"),
         (JSONValue args) { return JSONValue("wrong"); });
     assertThrown!ODataError(registry.invoke("Bad",OperationKind.function_,parseJSON("{}")));
