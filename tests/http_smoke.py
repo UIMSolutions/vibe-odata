@@ -106,6 +106,8 @@ def main():
             else:
                 raise RuntimeError("Demo server failed to start")
             run()
+            if len(sys.argv) > 2:
+                subprocess.run([sys.argv[2]], check=True, timeout=30)
         except BaseException:
             log.seek(0)
             print(log.read().decode(errors="replace"), file=sys.stderr)

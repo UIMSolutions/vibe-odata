@@ -78,3 +78,7 @@ Register unbound named action/function definitions and D delegates with `Operati
 ## HTTP operations (experimental)
 
 Register operations using `service.addOperation(definition, handler)` before mounting an EDM-based service. Metadata and routes are generated together at mount time. Unbound actions use POST with bounded JSON bodies; functions use GET with named scalar literals. Void actions return 204. Overlapping route-name prefixes are rejected conservatively. No bound operations, aliases, authorization, transactions or general OData function expression support. Do not expose to untrusted clients. Registration is frozen after mount.
+
+## Operation client (experimental)
+
+Use `client.invokeFunction!bool("CheckAvailability", ["ID": JSONValue(1)])` and `client.invokeAction("ReleaseOrder", ["ID": JSONValue(1)])` from a vibe.d task. Untyped calls return JSONValue, void actions return null. Typed calls strictly decode primitive result values. Function arguments are escaped and ordered deterministically; action bodies are bounded. No metadata-driven client validation, bound operations, aliases, retries or transactions. CI runs a D client against the demo server alongside the Python HTTP suite.
