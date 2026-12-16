@@ -17,3 +17,4 @@ public import vibe.odata.operation.registry;
 public import vibe.odata.transaction.core;
 public import vibe.odata.transaction.memory;
 public import vibe.odata.transaction.container;
+public import vibe.odata.batch.changeset;

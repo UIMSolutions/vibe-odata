@@ -90,3 +90,7 @@ Register operations using `service.addOperation(definition, handler)` before mou
 ## Multi-entity transactions (experimental)
 
 `TransactionalMemoryContainer(model)` owns all modeled entity sets. `beginEntities()` provides guarded `entities(name)` handles implementing EntityStore. Commit publishes all snapshots together, with a single optimistic generation check; rollback discards all local changes. Handles cannot be used after transaction closure. Conflicts are conservative even across disjoint sets. No foreign-key validation, durability, thread safety or HTTP batch wiring. Full snapshot copying is intended for small reference/test workloads.
+
+## Atomic changeset executor (experimental)
+
+`executeChangeSet(provider, operations, handler)` runs up to 100 named CRUD operations in one transaction. Success results are published only after commit; a rejected operation causes rollback and returns its ID and status without provisional successes. Commit/rollback failures propagate, rather than pretending the transaction outcome is known. The adapter must use enlisted resources only. No HTTP $batch parsing, Content-ID references, dependency resolution, actions or multipart serialization yet. The multi-entity memory container is used in regression tests.
