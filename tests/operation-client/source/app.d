@@ -2,7 +2,7 @@ import vibe.vibe;
 import vibe.odata;
 import std.json : JSONValue, JSONType;
 void main() {
-    runTask({
+    runTask(delegate void() {
         scope(exit) exitEventLoop();
         auto client = new ODataClient("http://127.0.0.1:8080/odata");
         assert(client.invokeFunction!bool("CheckAvailability",["ID":JSONValue(1)]));
