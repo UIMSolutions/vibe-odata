@@ -77,6 +77,17 @@ def run():
     assert doc["Name"] == "Composite"
     request("SiteProducts(ID=7)", status=400)
     request(path, method="DELETE", headers={"If-Match": h["ETag"]}, status=204)
+    assert tree.find(".//edm:FunctionImport[@Name='CheckAvailability']", ns) is not None
+    assert tree.find(".//edm:ActionImport[@Name='ReleaseOrder']", ns) is not None
+    doc, _ = document("CheckAvailability(ID=1)")
+    assert doc["value"] is True
+    doc, _ = document("CheckAvailability(ID=0)")
+    assert doc["value"] is False
+    request("CheckAvailability(ID=2147483648)", status=400)
+    request("CheckAvailability(ID=1,ID=2)", status=400)
+    raw, _ = request("ReleaseOrder", method="POST", data={"ID": 1}, status=204)
+    assert not raw
+    request("ReleaseOrder", method="POST", data={"ID": "bad"}, status=400)
     print("OData HTTP integration checks passed")
 
 def main():

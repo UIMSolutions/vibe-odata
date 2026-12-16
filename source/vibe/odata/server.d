@@ -3,6 +3,8 @@ import vibe.odata.core;
 import vibe.odata.edm.model;
 import vibe.odata.csdl.generator;
 import vibe.odata.query.plan;
+import vibe.odata.operation.registry;
+import vibe.odata.operation.http;
 import vibe.odata.entity.store : EntityStore, StoredEntity;
 import vibe.odata.entity.key;
 import vibe.stream.operations : readAllUTF8;
@@ -22,8 +24,16 @@ class ODataService {
     private EntityProvider[string] providers;
     private EdmEntity[string] schemas;
     private EntityStore[string] stores;
+    private EdmModel operationModel;
+    private bool hasModel, mounted;
+    private OperationRegistry operations;
     this(string publicRoot, EdmModel model) {
         this(publicRoot, generateCsdl(model));
+        hasModel = true;
+        operationModel = model;
+        operationModel.entities = model.entities.dup;
+        foreach (ref entity; operationModel.entities) entity.properties = entity.properties.dup;
+        operations = new OperationRegistry;
         foreach (entity; model.entities) {
             auto copy = entity;
             copy.properties = entity.properties.dup;
@@ -34,13 +44,32 @@ class ODataService {
         enforce(publicRoot.length && publicRoot[$-1] == '/', "Root must end with /");
         root = publicRoot; this.metadataXml = metadataXml;
     }
-    void add(string name, EntityProvider provider) { requireIdentifier(name); enforce(provider !is null); providers[name] = provider; }
+    void add(string name, EntityProvider provider) { enforce(!mounted, "Already mounted"); requireIdentifier(name); enforce(provider !is null); providers[name] = provider; }
     void addStore(string name, EntityStore store) {
         enforce(name in schemas, "Store requires an EDM entity set");
         add(name, store);
         stores[name] = store;
     }
+    void addOperation(OperationDefinition definition, OperationHandler handler) {
+        enforce(hasModel && !mounted, "Operations require an unmounted EDM service");
+        operations.add(definition, handler);
+    }
     void mount(URLRouter router, string prefix) {
+        enforce(!mounted, "Already mounted");
+        if (hasModel) {
+            auto definitions = operations.definitions();
+            foreach (def; definitions) foreach (name, provider; providers) {
+                import std.string : startsWith;
+                enforce(!def.name.startsWith(name) && !name.startsWith(def.name), "Overlapping operation and entity routes");
+            }
+            foreach (a; definitions) foreach (b; definitions) {
+                import std.string : startsWith;
+                enforce(a.name == b.name || !a.name.startsWith(b.name), "Overlapping operation routes");
+            }
+            metadataXml = generateCsdl(operationModel, definitions);
+            foreach (def; definitions) mountOperation(router, prefix, root, operations, def);
+        }
+        mounted = true;
         router.get(prefix ~ "/", (scope HTTPServerRequest req, scope HTTPServerResponse res) {
             JSONValue[] entries;
             foreach (name, provider; providers) entries ~= JSONValue(["name":name, "kind":"EntitySet", "url":name]);

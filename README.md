@@ -74,3 +74,7 @@ Register unbound named action/function definitions and D delegates with `Operati
 ## Operation metadata (standalone)
 
 `generateCsdl(model, registry.definitions())` emits unbound Action and Function definitions and matching container imports. Registry definitions are sorted by name and detached from registry storage. Import names must not conflict with entity sets or other operations. Existing `generateCsdl(model)` is unchanged. This overload is not yet wired to HTTP operation routes; the restricted CSDL parser rejects operation metadata. Do not advertise operations on a live service until matching routes and authorization are supplied.
+
+## HTTP operations (experimental)
+
+Register operations using `service.addOperation(definition, handler)` before mounting an EDM-based service. Metadata and routes are generated together at mount time. Unbound actions use POST with bounded JSON bodies; functions use GET with named scalar literals. Void actions return 204. Overlapping route-name prefixes are rejected conservatively. No bound operations, aliases, authorization, transactions or general OData function expression support. Do not expose to untrusted clients. Registration is frozen after mount.
