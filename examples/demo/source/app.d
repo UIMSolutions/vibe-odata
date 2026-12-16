@@ -29,6 +29,12 @@ void main() {
     store.create(encodeEntity(Product(2, "Monitor")));
     service.addStore("Products", store);
     service.addStore("SiteProducts", new MemoryEntityStore(describeEntity!SiteProduct()));
+    service.addOperation(OperationDefinition("CheckAvailability",OperationKind.function_,
+        [EdmProperty("ID","Edm.Int32")],"Edm.Boolean"),
+        (JSONValue args) { return JSONValue(args["ID"].integer > 0); });
+    service.addOperation(OperationDefinition("ReleaseOrder",OperationKind.action,
+        [EdmProperty("ID","Edm.Int32")],""),
+        (JSONValue args) { return JSONValue(null); });
     service.mount(router, "/odata");
     auto settings = new HTTPServerSettings;
     settings.port = 8080;
