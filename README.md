@@ -82,3 +82,7 @@ Register operations using `service.addOperation(definition, handler)` before mou
 ## Transaction abstraction (experimental)
 
 `TransactionProvider.begin()` returns a provider-owned `Transaction` with `commit()` and `rollback()`. `inTransaction(provider, work)` commits after successful work and attempts rollback on callback or commit exceptions; `TransactionFailure` retains both original and rollback errors. A failed commit can have an ambiguous outcome; this interface does not guarantee atomicity by itself. Callbacks must use enlisted resources only and must not independently finalize the transaction or perform irreversible external effects. No concrete transactional store, HTTP batch endpoint, distributed transactions or crash recovery yet. Fatal D Errors are outside the exception recovery contract.
+
+## Transactional memory provider (experimental)
+
+`TransactionalMemoryStore` owns committed data; `beginEntity()` returns a transaction-local EntityStore snapshot preserving ETags. Commit replaces the committed snapshot only when its generation is unchanged. Concurrent logical transactions conflict conservatively even for disjoint writes. Rollback discards all local changes. Single-thread reference implementation, one entity set per provider, no durability, no multi-store atomicity, no HTTP wiring. Full snapshot copying costs O(n) per transaction.
