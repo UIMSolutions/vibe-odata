@@ -86,3 +86,7 @@ Register operations using `service.addOperation(definition, handler)` before mou
 ## Transactional memory provider (experimental)
 
 `TransactionalMemoryStore` owns committed data; `beginEntity()` returns a transaction-local EntityStore snapshot preserving ETags. Commit replaces the committed snapshot only when its generation is unchanged. Concurrent logical transactions conflict conservatively even for disjoint writes. Rollback discards all local changes. Single-thread reference implementation, one entity set per provider, no durability, no multi-store atomicity, no HTTP wiring. Full snapshot copying costs O(n) per transaction.
+
+## Multi-entity transactions (experimental)
+
+`TransactionalMemoryContainer(model)` owns all modeled entity sets. `beginEntities()` provides guarded `entities(name)` handles implementing EntityStore. Commit publishes all snapshots together, with a single optimistic generation check; rollback discards all local changes. Handles cannot be used after transaction closure. Conflicts are conservative even across disjoint sets. No foreign-key validation, durability, thread safety or HTTP batch wiring. Full snapshot copying is intended for small reference/test workloads.
