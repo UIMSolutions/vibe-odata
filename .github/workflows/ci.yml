@@ -21,3 +21,12 @@ jobs:
       - name: HTTP end-to-end smoke tests
         run: python3 tests/http_smoke.py examples/demo/odata-demo
         timeout-minutes: 2
+      - name: Build CSDL code generator
+        run: dub build --compiler=ldc2
+        working-directory: examples/codegen
+      - name: Generate and compile Dlang entities
+        run: |
+          mkdir -p tests/codegen/source/generated
+          examples/codegen/odata-codegen tests/fixtures/codegen.xml tests/codegen/source/generated/odata.d
+          cd tests/codegen
+          dub run --compiler=ldc2

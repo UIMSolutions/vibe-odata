@@ -1,0 +1,9 @@
+{
+  "name": "odata-codegen",
+  "targetType": "executable",
+  "dependencies": {
+    "vibe-odata": {
+      "path": "../.."
+    }
+  }
+}

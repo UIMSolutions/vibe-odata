@@ -12,3 +12,4 @@ public import vibe.odata.query.plan;
 public import vibe.odata.entity.store;
 public import vibe.odata.entity.key;
 public import vibe.odata.typed;
+public import vibe.odata.codegen.dlang;
