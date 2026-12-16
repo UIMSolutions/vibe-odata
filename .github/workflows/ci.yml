@@ -18,8 +18,11 @@ jobs:
       - run: dub test --compiler=ldc2
       - run: dub build --compiler=ldc2
         working-directory: examples/demo
+      - name: Build operation client integration test
+        run: dub build --compiler=ldc2
+        working-directory: tests/operation-client
       - name: HTTP end-to-end smoke tests
-        run: python3 tests/http_smoke.py examples/demo/odata-demo
+        run: python3 tests/http_smoke.py examples/demo/odata-demo tests/operation-client/odata-operation-test
         timeout-minutes: 2
       - name: Build CSDL code generator
         run: dub build --compiler=ldc2
