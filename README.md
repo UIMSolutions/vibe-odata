@@ -66,3 +66,7 @@ Import `vibe.odata` and use `client.entitySet!Product().filter("ID gt 0").orderB
 ## Dlang code generation (experimental)
 
 `generateDlang(model, moduleName)` emits deterministic annotated structs for the supported non-nullable scalar EDM profile. Names are prefixed with Entity_ and field_ to avoid D reserved words; original wire property and set names are preserved by UDAs. Generated struct names differ from remote entity type names. Unsupported nullable fields fail explicitly. Run the example CLI with a local CSDL file: `cd examples/codegen && dub run --compiler=ldc2 -- metadata.xml output.d`. The output module is generated.odata. CI generates, compiles and exercises a fixture with reserved D names. Full SAP CSDL support remains out of scope.
+
+## Operation registry (experimental, standalone)
+
+Register unbound named action/function definitions and D delegates with `OperationRegistry.add`, then dispatch using `invoke(name, kind, args)`. Scalar parameters and results are checked against EDM types; all declared arguments must be supplied, including explicit null for nullable parameters. No overloads, parameter facets, HTTP exposure or CSDL operation metadata yet. Register during startup; use on a single thread. Functions must be side-effect-free by application contract, not enforced by the delegate type. Handler side effects are not rolled back if result validation fails. Authentication, authorization and transactions must be supplied before exposing operations to untrusted clients.
