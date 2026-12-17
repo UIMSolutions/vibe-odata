@@ -98,3 +98,7 @@ Register operations using `service.addOperation(definition, handler)` before mou
 ## Batch CRUD dispatcher (experimental)
 
 `executeCrudChangeSet(container, operations)` maps create, replace, patch and remove to transaction-local entity stores. The provider-neutral overload accepts a TransactionStoreResolver, which must resolve only enlisted resources. Create returns 201, updates 200 and delete 204. Existing store validation and ETag checks apply. No HTTP transport, Content-ID references, action execution or multipart parsing yet.
+
+## Multipart batch parser (experimental)
+
+`parseMultipartBatch(body, contentType)` parses a restricted CRLF multipart/mixed profile with binary application/http parts and one nested changeset level. Limits: 4 MiB total, 200 MIME parts, 1 MiB per HTTP leaf, 8 KiB headers, 32 headers per part. Duplicate headers, malformed delimiters and unsupported transfer encodings are rejected. No preamble, epilogue, folded headers or arbitrary MIME parameters. Embedded HTTP messages remain opaque strings: this parser does not validate or execute HTTP requests, resolve Content-ID references or expose a batch endpoint.
