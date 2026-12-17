@@ -102,3 +102,7 @@ Register operations using `service.addOperation(definition, handler)` before mou
 ## Multipart batch parser (experimental)
 
 `parseMultipartBatch(body, contentType)` parses a restricted CRLF multipart/mixed profile with binary application/http parts and one nested changeset level. Limits: 4 MiB total, 200 MIME parts, 1 MiB per HTTP leaf, 8 KiB headers, 32 headers per part. Duplicate headers, malformed delimiters and unsupported transfer encodings are rejected. No preamble, epilogue, folded headers or arbitrary MIME parameters. Embedded HTTP messages remain opaque strings: this parser does not validate or execute HTTP requests, resolve Content-ID references or expose a batch endpoint.
+
+## Embedded changeset requests (experimental)
+
+`parseChangeSet(part, model)` converts MIME children to validated CRUD operations. Only service-relative entity set names and parenthesized keys are accepted; no absolute URLs, query strings, navigation, Content-ID references, GET or action requests. Numeric Content-ID values are mapped to internal `id_` identifiers. Embedded headers are allowlisted; transfer encoding, duplicate headers and mismatched Content-Length are rejected. MIME framing defines the body when Content-Length is absent. No HTTP forwarding or execution. JSON bodies require application/json. Full batch interoperability remains pending.

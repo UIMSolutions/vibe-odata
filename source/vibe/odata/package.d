@@ -20,3 +20,4 @@ public import vibe.odata.transaction.container;
 public import vibe.odata.batch.changeset;
 public import vibe.odata.batch.crud;
 public import vibe.odata.batch.multipart;
+public import vibe.odata.batch.request;
