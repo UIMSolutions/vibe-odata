@@ -94,3 +94,7 @@ Register operations using `service.addOperation(definition, handler)` before mou
 ## Atomic changeset executor (experimental)
 
 `executeChangeSet(provider, operations, handler)` runs up to 100 named CRUD operations in one transaction. Success results are published only after commit; a rejected operation causes rollback and returns its ID and status without provisional successes. Commit/rollback failures propagate, rather than pretending the transaction outcome is known. The adapter must use enlisted resources only. No HTTP $batch parsing, Content-ID references, dependency resolution, actions or multipart serialization yet. The multi-entity memory container is used in regression tests.
+
+## Batch CRUD dispatcher (experimental)
+
+`executeCrudChangeSet(container, operations)` maps create, replace, patch and remove to transaction-local entity stores. The provider-neutral overload accepts a TransactionStoreResolver, which must resolve only enlisted resources. Create returns 201, updates 200 and delete 204. Existing store validation and ETag checks apply. No HTTP transport, Content-ID references, action execution or multipart parsing yet.
