@@ -78,6 +78,16 @@ struct TypedEntitySet(T) {
     TypedEntitySet filter(string expression) {
         auto copy = this; copy.query.filter = expression; return copy;
     }
+    /// Forward a raw search expression to a supporting remote service.
+    TypedEntitySet search(string expression) {
+        auto copy = this; copy.query.search = expression; return copy;
+    }
+    /// Copy on write: branching a typed query must not mutate its origin.
+    TypedEntitySet customOption(string name, string value) {
+        requireIdentifier(name);
+        auto copy = this; copy.query.customOptions = query.customOptions.dup;
+        copy.query.customOptions[name] = value; return copy;
+    }
     TypedEntitySet orderBy(string expression) {
         auto copy = this; copy.query.orderby = expression; return copy;
     }
@@ -138,4 +148,10 @@ unittest {
     auto filtered = original.filter("ID gt 0").top(5).count();
     assert(original.query.top == -1 && filtered.query.top == 5 && filtered.query.count);
     assert(filtered.path(Product(7,"",false,0)) == "Products(7)");
+    auto searched = original.search("new item").customOption("lang", "de");
+    auto alternate = searched.customOption("lang", "en").customOption("mode", "fast");
+    assert(original.query.encode() == "");
+    assert(searched.query.encode() == "?$search=new%20item&lang=de");
+    assert(alternate.query.encode() == "?$search=new%20item&lang=en&mode=fast");
+    assertThrown(original.customOption("$top", "1"));
 }

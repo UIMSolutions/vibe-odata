@@ -39,6 +39,8 @@ private bool sortable(string type) {
 QueryPlan buildQueryPlan(Query q, EdmEntity entity, size_t defaultTop = 100, size_t maxTop = 1000) {
     EdmModel model; model.entities ~= entity; model.validate();
     enforce(q.expand.length == 0, "Expand unsupported");
+    enforce(q.search.length == 0 && q.customOptions.length == 0,
+        "Client search/custom options unsupported by local query planner");
     enforce(q.top >= -1 && q.skip >= -1 && defaultTop <= maxTop && maxTop <= 10000, "Invalid paging");
     enforce(q.select.length <= 4096 && q.orderby.length <= 4096, "Query option too large");
     auto plan = new QueryPlan;
@@ -163,4 +165,6 @@ unittest {
     q.top = 1001; assertThrown(buildQueryPlan(q,e));
     q.top = 1; q.orderby = "Missing"; assertThrown(buildQueryPlan(q,e));
     q.orderby = "ID"; q.select = "ID,ID"; assertThrown(buildQueryPlan(q,e));
+    q = Query.init; q.search = "term"; assertThrown(buildQueryPlan(q,e));
+    q = Query.init; q.customOptions = ["lang":"de"]; assertThrown(buildQueryPlan(q,e));
 }
