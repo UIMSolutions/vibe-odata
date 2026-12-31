@@ -82,3 +82,31 @@ Register operations using `service.addOperation(definition, handler)` before mou
 ## Operation client (experimental)
 
 Use `client.invokeFunction!bool("CheckAvailability", ["ID": JSONValue(1)])` and `client.invokeAction("ReleaseOrder", ["ID": JSONValue(1)])` from a vibe.d task. Untyped calls return JSONValue, void actions return null. Typed calls strictly decode primitive result values. Function arguments are escaped and ordered deterministically; action bodies are bounded. No metadata-driven client validation, bound operations, aliases, retries or transactions. CI runs a D client against the demo server alongside the Python HTTP suite.
+
+## Transaction abstraction (experimental)
+
+`TransactionProvider.begin()` returns a provider-owned `Transaction` with `commit()` and `rollback()`. `inTransaction(provider, work)` commits after successful work and attempts rollback on callback or commit exceptions; `TransactionFailure` retains both original and rollback errors. A failed commit can have an ambiguous outcome; this interface does not guarantee atomicity by itself. Callbacks must use enlisted resources only and must not independently finalize the transaction or perform irreversible external effects. No concrete transactional store, HTTP batch endpoint, distributed transactions or crash recovery yet. Fatal D Errors are outside the exception recovery contract.
+
+## Transactional memory provider (experimental)
+
+`TransactionalMemoryStore` owns committed data; `beginEntity()` returns a transaction-local EntityStore snapshot preserving ETags. Commit replaces the committed snapshot only when its generation is unchanged. Concurrent logical transactions conflict conservatively even for disjoint writes. Rollback discards all local changes. Single-thread reference implementation, one entity set per provider, no durability, no multi-store atomicity, no HTTP wiring. Full snapshot copying costs O(n) per transaction.
+
+## Multi-entity transactions (experimental)
+
+`TransactionalMemoryContainer(model)` owns all modeled entity sets. `beginEntities()` provides guarded `entities(name)` handles implementing EntityStore. Commit publishes all snapshots together, with a single optimistic generation check; rollback discards all local changes. Handles cannot be used after transaction closure. Conflicts are conservative even across disjoint sets. No foreign-key validation, durability, thread safety or HTTP batch wiring. Full snapshot copying is intended for small reference/test workloads.
+
+## Atomic changeset executor (experimental)
+
+`executeChangeSet(provider, operations, handler)` runs up to 100 named CRUD operations in one transaction. Success results are published only after commit; a rejected operation causes rollback and returns its ID and status without provisional successes. Commit/rollback failures propagate, rather than pretending the transaction outcome is known. The adapter must use enlisted resources only. No HTTP $batch parsing, Content-ID references, dependency resolution, actions or multipart serialization yet. The multi-entity memory container is used in regression tests.
+
+## Batch CRUD dispatcher (experimental)
+
+`executeCrudChangeSet(container, operations)` maps create, replace, patch and remove to transaction-local entity stores. The provider-neutral overload accepts a TransactionStoreResolver, which must resolve only enlisted resources. Create returns 201, updates 200 and delete 204. Existing store validation and ETag checks apply. No HTTP transport, Content-ID references, action execution or multipart parsing yet.
+
+## Multipart batch parser (experimental)
+
+`parseMultipartBatch(body, contentType)` parses a restricted CRLF multipart/mixed profile with binary application/http parts and one nested changeset level. Limits: 4 MiB total, 200 MIME parts, 1 MiB per HTTP leaf, 8 KiB headers, 32 headers per part. Duplicate headers, malformed delimiters and unsupported transfer encodings are rejected. No preamble, epilogue, folded headers or arbitrary MIME parameters. Embedded HTTP messages remain opaque strings: this parser does not validate or execute HTTP requests, resolve Content-ID references or expose a batch endpoint.
+
+## Embedded changeset requests (experimental)
+
+`parseChangeSet(part, model)` converts MIME children to validated CRUD operations. Only service-relative entity set names and parenthesized keys are accepted; no absolute URLs, query strings, navigation, Content-ID references, GET or action requests. Numeric Content-ID values are mapped to internal `id_` identifiers. Embedded headers are allowlisted; transfer encoding, duplicate headers and mismatched Content-Length are rejected. MIME framing defines the body when Content-Length is absent. No HTTP forwarding or execution. JSON bodies require application/json. Full batch interoperability remains pending.

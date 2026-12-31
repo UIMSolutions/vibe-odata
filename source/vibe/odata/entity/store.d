@@ -65,6 +65,12 @@ final class MemoryEntityStore : EntityStore {
         this.entity.properties = entity.properties.dup;
         foreach (p; this.entity.properties) properties[p.name] = p;
     }
+    // Detached snapshot preserving ETags; used by transactional reference provider.
+    MemoryEntityStore snapshot() {
+        auto copy = new MemoryEntityStore(entity);
+        foreach (key, row; rows) copy.rows[key] = detached(row);
+        return copy;
+    }
     private string canonicalKey(JSONValue key, bool exact) {
         require(key.type == JSONType.object, 400, "Expected key object");
         JSONValue[] parts;
