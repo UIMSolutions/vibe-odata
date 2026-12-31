@@ -1,0 +1,9 @@
+{
+  "name": "odata-operation-test",
+  "targetType": "executable",
+  "dependencies": {
+    "vibe-odata": {
+      "path": "../.."
+    }
+  }
+}

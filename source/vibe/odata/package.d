@@ -14,6 +14,7 @@ public import vibe.odata.entity.key;
 public import vibe.odata.typed;
 public import vibe.odata.codegen.dlang;
 public import vibe.odata.operation.registry;
+public import vibe.odata.operation.client;
 public import vibe.odata.transaction.core;
 public import vibe.odata.transaction.memory;
 public import vibe.odata.transaction.container;
