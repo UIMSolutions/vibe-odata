@@ -92,3 +92,22 @@ unittest {
     assertThrown(operationValue!bool(JSONValue(1)));
     assertThrown(unwrap("{}"));
 }
+
+unittest {
+    import std.meta : AliasSeq;
+    static foreach (T; AliasSeq!(byte, ubyte, short, int, long)) {{
+        assert(operationValue!T(JSONValue(cast(long)T.min)) == T.min);
+        assert(operationValue!T(JSONValue(cast(long)T.max)) == T.max);
+        static if (!is(T == long)) {
+            assertThrown(operationValue!T(JSONValue(cast(long)T.min - 1)));
+            assertThrown(operationValue!T(JSONValue(cast(long)T.max + 1)));
+        }
+        assertThrown(operationValue!T(JSONValue(1.5)));
+    }}
+    assert(operationValue!float(JSONValue(cast(double)float.max)) == float.max);
+    assertThrown(operationValue!float(JSONValue(double.max)));
+    assertThrown(operationValue!float(JSONValue(-double.max)));
+    assertThrown(operationValue!double(JSONValue(double.infinity)));
+    assertThrown(operationValue!double(JSONValue(double.nan)));
+    assertThrown(functionPath("Check", ["ID": JSONValue(double.infinity)]));
+}
