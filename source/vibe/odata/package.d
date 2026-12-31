@@ -21,3 +21,4 @@ public import vibe.odata.batch.changeset;
 public import vibe.odata.batch.crud;
 public import vibe.odata.batch.multipart;
 public import vibe.odata.batch.request;
+public import vibe.odata.batch.references;

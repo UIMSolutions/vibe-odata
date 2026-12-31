@@ -106,3 +106,7 @@ Register operations using `service.addOperation(definition, handler)` before mou
 ## Embedded changeset requests (experimental)
 
 `parseChangeSet(part, model)` converts MIME children to validated CRUD operations. Only service-relative entity set names and parenthesized keys are accepted; no absolute URLs, query strings, navigation, Content-ID references, GET or action requests. Numeric Content-ID values are mapped to internal `id_` identifiers. Embedded headers are allowlisted; transfer encoding, duplicate headers and mismatched Content-Length are rejected. MIME framing defines the body when Content-Length is absent. No HTTP forwarding or execution. JSON bodies require application/json. Full batch interoperability remains pending.
+
+## Content-ID references (experimental)
+
+`executeReferencedChangeSet(container, part, model)` supports exact service-relative `$Content-ID` targets referring to an earlier successful create in the same changeset. Keys are formatted from returned entity data. Unknown, forward and duplicate IDs are rejected; provisional references and results are discarded on rollback. No navigation suffixes, references in JSON bodies, cross-changeset references or HTTP endpoint yet. Commit/rollback failures propagate. Existing parseChangeRequest and executeCrudChangeSet APIs remain available.
